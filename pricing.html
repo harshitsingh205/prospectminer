@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pricing — ProspectMiner AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #060912;
+      --surface: #0d1221;
+      --surface2: #111827;
+      --border: rgba(99,179,237,0.12);
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --accent3: #34d399;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --glow: rgba(56,189,248,0.18);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    #bg-canvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none; opacity: 0.45;
+    }
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%; height: 72px;
+      background: rgba(6,9,18,0.82);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; color: #fff; text-decoration: none; }
+    .logo-icon { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 1rem; box-shadow: 0 0 18px var(--glow); }
+    .logo span { color: var(--accent); }
+    nav ul { display: flex; gap: 2rem; list-style: none; }
+    nav ul a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+    nav ul a:hover { color: var(--accent); }
+    .nav-cta { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff !important; padding: 9px 22px; border-radius: 8px; font-weight: 600 !important; font-size: 0.88rem !important; transition: opacity 0.2s, transform 0.2s !important; box-shadow: 0 0 20px var(--glow); }
+    .nav-cta:hover { opacity: 0.88; transform: translateY(-1px); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: 0.3s; }
+    
+    main { position: relative; z-index: 1; }
+    .hero-section {
+      min-height: 50vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 5% 80px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.25);
+      color: var(--accent); border-radius: 999px;
+      padding: 6px 18px; font-size: 0.82rem; font-weight: 600;
+      margin-bottom: 28px;
+    }
+    .badge::before { content: '●'; font-size: 0.6rem; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    h1 { font-family: 'Syne', sans-serif; font-size: clamp(2.4rem, 6vw, 4.5rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    h1 .grad {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 60%, var(--accent3) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub { margin-top: 22px; max-width: 640px; color: var(--muted); font-size: 1.1rem; font-weight: 300; }
+    
+    section { position: relative; z-index: 1; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 5%; }
+    .py { padding: 100px 0; }
+    
+    .section-label { display: inline-block; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+    .section-title { font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+    .section-sub { color: var(--muted); font-size: 1rem; max-width: 560px; margin-top: 14px; font-weight: 300; }
+    
+    .billing-toggle {
+      display: flex; align-items: center; justify-content: center; gap: 20px; margin: 50px 0 60px;
+    }
+    .toggle-switch { position: relative; width: 60px; height: 30px; background: var(--surface2); border-radius: 15px; cursor: pointer; transition: background 0.3s; }
+    .toggle-switch.annual { background: var(--accent2); }
+    .toggle-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; background: white; border-radius: 50%; transition: left 0.3s; }
+    .toggle-switch.annual::after { left: 33px; }
+    .save-badge { display: inline-block; background: rgba(52,211,153,0.15); color: var(--accent3); padding: 4px 12px; border-radius: 99px; font-size: 0.8rem; font-weight: 600; }
+    
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
+    .price-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 36px 30px; position: relative; transition: all 0.3s;
+    }
+    .price-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(56,189,248,0.35);
+      box-shadow: 0 20px 60px rgba(56,189,248,0.1);
+    }
+    .price-card.featured {
+      border-color: rgba(56,189,248,0.4);
+      background: linear-gradient(135deg, rgba(56,189,248,0.05), rgba(129,140,248,0.05));
+      box-shadow: 0 0 60px rgba(56,189,248,0.1);
+      transform: scale(1.05);
+    }
+    .popular-tag {
+      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; font-size: 0.75rem; font-weight: 700; padding: 4px 16px; border-radius: 99px;
+      white-space: nowrap;
+    }
+    .plan-name { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--muted); margin-bottom: 20px; }
+    .price-num {
+      font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .price-per { color: var(--muted); font-size: 0.85rem; }
+    .price-desc { color: var(--muted); font-size: 0.875rem; margin: 16px 0 28px; }
+    .price-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+    .price-features li { display: flex; align-items: center; gap: 10px; font-size: 0.875rem; }
+    .price-features li::before { content: '✓'; color: var(--accent3); font-weight: 700; flex-shrink: 0; }
+    .price-features li.off { color: var(--muted); }
+    .price-features li.off::before { content: '✕'; color: var(--muted); }
+    .price-btn {
+      width: 100%; padding: 13px; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.2s, transform 0.2s; border: none;
+    }
+    .price-btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+    .price-btn.outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .price-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+    
+    .comparison { margin-top: 100px; }
+    .comp-table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 0.9rem; }
+    .comp-table thead { background: rgba(56,189,248,0.04); }
+    .comp-table th {
+      padding: 16px; text-align: left; border: 1px solid var(--border);
+      color: var(--muted); font-weight: 600; font-size: 0.75rem;
+      text-transform: uppercase; letter-spacing: 0.07em;
+    }
+    .comp-table td { padding: 14px 16px; border: 1px solid var(--border); }
+    .comp-table tbody tr:hover { background: rgba(56,189,248,0.02); }
+    
+    .faq-compare {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; margin-top: 60px;
+    }
+    .faq-compare h3 { font-family: 'Syne', sans-serif; font-size: 1.2rem; margin-bottom: 20px; }
+    .faq-compare ul { list-style: none; }
+    .faq-compare li { padding: 12px 0; border-bottom: 1px solid rgba(99,179,237,0.06); display: flex; gap: 12px; }
+    .faq-compare li:last-child { border-bottom: none; }
+    .faq-compare li::before { content: '✓'; color: var(--accent3); font-weight: 700; flex-shrink: 0; }
+    
+    footer {
+      position: relative; z-index: 1;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 60px 5% 30px;
+      margin-top: 100px;
+    }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 48px; }
+    .footer-brand p { color: var(--muted); font-size: 0.875rem; margin-top: 14px; max-width: 280px; line-height: 1.7; }
+    .footer-col h4 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; margin-bottom: 16px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul a { color: var(--muted); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
+    .footer-col ul a:hover { color: var(--accent); }
+    .footer-bottom { border-top: 1px solid var(--border); padding-top: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer-copy { color: var(--muted); font-size: 0.82rem; }
+    .by-adarsh { color: var(--muted); font-size: 0.82rem; text-align: right; }
+    .by-adarsh strong { color: var(--accent); font-weight: 700; }
+    
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+    
+    @media (max-width: 1000px) {
+      .pricing-grid { grid-template-columns: 1fr 1fr; }
+      .price-card.featured { transform: scale(1); }
+      .faq-compare { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      nav ul { display: none; }
+      nav ul.open { display: flex; flex-direction: column; position: absolute; top: 72px; left: 0; right: 0; background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 5%; }
+      .hamburger { display: flex; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+      .by-adarsh { text-align: center; }
+      .comp-table { font-size: 0.8rem; }
+      .comp-table th, .comp-table td { padding: 10px 8px; }
+    }
+  </style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="index.html" class="logo">
+    <div class="logo-icon">⛏</div>
+    Prospect<span>Miner</span> AI
+  </a>
+  <ul id="nav-links">
+    <li><a href="features.html">Features</a></li>
+    <li><a href="how-it-works.html">How It Works</a></li>
+    <li><a href="live-data.html">Live Data</a></li>
+    <li><a href="pricing.html">Pricing</a></li>
+    <li><a href="faq.html">FAQ</a></li>
+    <li><a href="index.html#cta" class="nav-cta">Get Started Free</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<main>
+<!-- HERO -->
+<section class="hero-section">
+  <div class="badge">Flexible Plans</div>
+  <h1>Simple, Transparent <span class="grad">Pricing</span></h1>
+  <p class="hero-sub">Start free. Scale as you grow. No hidden fees, no per-seat nonsense. Choose the plan that fits your team.</p>
+</section>
+
+<!-- BILLING TOGGLE -->
+<section>
+  <div class="container py">
+    <div style="text-align: center;">
+      <div class="billing-toggle">
+        <span>Monthly</span>
+        <div class="toggle-switch" id="billingToggle" onclick="toggleBilling()"></div>
+        <span>Annual <span class="save-badge">Save 20%</span></span>
+      </div>
+    </div>
+    
+    <!-- PRICING CARDS -->
+    <div class="pricing-grid" id="pricingContainer">
+      <!-- Generated by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON TABLE -->
+<section>
+  <div class="container py">
+    <div class="section-label">Feature Comparison</div>
+    <div class="section-title">Choose the Right Plan</div>
+    
+    <div style="overflow-x: auto;">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th style="text-align: center;">Starter</th>
+            <th style="text-align: center;">Growth</th>
+            <th style="text-align: center;">Enterprise</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Monthly Leads</td>
+            <td style="text-align: center;">1,000</td>
+            <td style="text-align: center;">10,000</td>
+            <td style="text-align: center;">Unlimited</td>
+          </tr>
+          <tr>
+            <td>Data Enrichment Fields</td>
+            <td style="text-align: center;">20</td>
+            <td style="text-align: center;">50+</td>
+            <td style="text-align: center;">Custom</td>
+          </tr>
+          <tr>
+            <td>Email Verification</td>
+            <td style="text-align: center;">✓</td>
+            <td style="text-align: center;">✓ + Phone</td>
+            <td style="text-align: center;">✓ All</td>
+          </tr>
+          <tr>
+            <td>CRM Integrations</td>
+            <td style="text-align: center;">2</td>
+            <td style="text-align: center;">Unlimited</td>
+            <td style="text-align: center;">Unlimited</td>
+          </tr>
+          <tr>
+            <td>Intent Signals</td>
+            <td style="text-align: center;">✗</td>
+            <td style="text-align: center;">✓</td>
+            <td style="text-align: center;">✓ Real-time</td>
+          </tr>
+          <tr>
+            <td>AI Lead Summaries</td>
+            <td style="text-align: center;">✗</td>
+            <td style="text-align: center;">✓</td>
+            <td style="text-align: center;">✓</td>
+          </tr>
+          <tr>
+            <td>API Access</td>
+            <td style="text-align: center;">✗</td>
+            <td style="text-align: center;">✓ Limited</td>
+            <td style="text-align: center;">✓ Full</td>
+          </tr>
+          <tr>
+            <td>Webhooks & Real-time Sync</td>
+            <td style="text-align: center;">✗</td>
+            <td style="text-align: center;">✓</td>
+            <td style="text-align: center;">✓</td>
+          </tr>
+          <tr>
+            <td>Priority Support</td>
+            <td style="text-align: center;">Email</td>
+            <td style="text-align: center;">Priority Email</td>
+            <td style="text-align: center;">24/7 Dedicated</td>
+          </tr>
+          <tr>
+            <td>Custom Scraping Targets</td>
+            <td style="text-align: center;">✗</td>
+            <td style="text-align: center;">✗</td>
+            <td style="text-align: center;">✓</td>
+          </tr>
+          <tr>
+            <td>Success Manager</td>
+            <td style="text-align: center;">✗</td>
+            <td style="text-align: center;">✗</td>
+            <td style="text-align: center;">✓</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ COMPARISON -->
+<section>
+  <div class="container py">
+    <div class="section-label">Why Upgrade</div>
+    <div class="section-title">Get More from ProspectMiner</div>
+    
+    <div class="faq-compare">
+      <div>
+        <h3>🚀 Starter to Growth</h3>
+        <ul>
+          <li>10x more leads per month (10,000)</li>
+          <li>2.5x more enrichment fields (50+)</li>
+          <li>Phone number verification included</li>
+          <li>Unlimited CRM integrations</li>
+          <li>Real-time intent signals</li>
+          <li>AI-powered lead summaries</li>
+          <li>REST API access</li>
+          <li>Webhook support for syncing</li>
+        </ul>
+      </div>
+      <div>
+        <h3>📈 Growth to Enterprise</h3>
+        <ul>
+          <li>Unlimited leads per month</li>
+          <li>Custom data field requests</li>
+          <li>Real-time data updates</li>
+          <li>Custom scraping targets</li>
+          <li>SSO & team management</li>
+          <li>24/7 dedicated support</li>
+          <li>Dedicated success manager</li>
+          <li>Quarterly business reviews</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOTTOM CTA -->
+<section style="background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(129,140,248,0.12)); border-radius: 20px; margin: 0 5% 100px; padding: 60px 40px; text-align: center; border: 1px solid rgba(56,189,248,0.25);">
+  <h2 style="font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800; margin-bottom: 16px;">Ready to get started?</h2>
+  <p style="color: var(--muted); font-size: 1rem; margin-bottom: 32px; max-width: 600px; margin-left: auto; margin-right: auto;">Join 3,800+ companies using ProspectMiner AI to build their pipeline. Get unlimited leads and AI enrichment with our free trial.</p>
+  <button class="price-btn primary" style="width: auto; padding: 16px 48px; font-size: 1rem;" onclick="handleStartTrial()">Start Free Trial — No Card Required</button>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo" style="text-decoration:none;display:inline-flex">
+        <div class="logo-icon">⛏</div>
+        Prospect<span>Miner</span> AI
+      </div>
+      <p>The most powerful AI-driven lead scraper and enrichment engine for modern B2B sales teams.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="pricing.html">Pricing</a></li>
+        <li><a href="#">Integrations</a></li>
+        <li><a href="#">API Docs</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Security</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 ProspectMiner AI. All rights reserved.</div>
+    <div class="by-adarsh">Designed by <strong>Adarsh Patel</strong></div>
+  </div>
+</footer>
+
+<script>
+// Canvas particles
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+function Particle() {
+  this.x = Math.random() * W; this.y = Math.random() * H;
+  this.r = Math.random() * 1.5 + 0.4;
+  this.vx = (Math.random() - 0.5) * 0.3; this.vy = (Math.random() - 0.5) * 0.3;
+  this.alpha = Math.random() * 0.5 + 0.1;
+}
+for (let i = 0; i < 120; i++) particles.push(new Particle());
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => {
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(56,189,248,${p.alpha})`; ctx.fill();
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > W) p.vx *= -1;
+    if (p.y < 0 || p.y > H) p.vy *= -1;
+  });
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 100) {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(56,189,248,${0.06 * (1 - d / 100)})`;
+        ctx.lineWidth = 0.5;
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+function toggleMenu() {
+  document.getElementById('nav-links').classList.toggle('open');
+}
+
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').style.borderBottomColor = window.scrollY > 30 ? 'rgba(99,179,237,0.18)' : 'rgba(99,179,237,0.12)';
+});
+
+document.querySelectorAll('#nav-links a').forEach(link => {
+  link.addEventListener('click', () => {
+    document.getElementById('nav-links').classList.remove('open');
+  });
+});
+
+function showNotification(message, type = 'success') {
+  const notif = document.createElement('div');
+  notif.style.cssText = `
+    position: fixed; top: 20px; right: 20px; z-index: 9999;
+    background: ${type === 'success' ? '#34d399' : type === 'info' ? '#38bdf8' : '#f87171'};
+    color: white; padding: 14px 24px; border-radius: 8px;
+    font-weight: 600; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s ease;
+  `;
+  notif.textContent = message;
+  document.body.appendChild(notif);
+  setTimeout(() => {
+    notif.style.animation = 'slideOut 0.3s ease';
+    setTimeout(() => notif.remove(), 300);
+  }, 3000);
+}
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(400px); opacity: 0; } }
+`;
+document.head.appendChild(style);
+
+// PRICING DATA
+let isAnnual = false;
+const plans = [
+  {
+    name: "STARTER",
+    monthlyPrice: 49,
+    annualPrice: 470,
+    desc: "Perfect for solo founders and small sales teams.",
+    features: [
+      "1,000 leads/month",
+      "20 data enrichment fields",
+      "Email verification",
+      "2 CRM integrations",
+      "CSV export",
+      { text: "Intent signals", included: false },
+      { text: "API access", included: false }
+    ],
+    featured: false
+  },
+  {
+    name: "GROWTH",
+    monthlyPrice: 149,
+    annualPrice: 1431,
+    desc: "For growing teams serious about pipeline generation.",
+    features: [
+      "10,000 leads/month",
+      "50+ enrichment fields",
+      "Email + phone verification",
+      "Unlimited CRM integrations",
+      "Intent signals & scoring",
+      "AI lead summaries",
+      { text: "Dedicated support", included: false }
+    ],
+    featured: true
+  },
+  {
+    name: "ENTERPRISE",
+    monthlyPrice: 399,
+    annualPrice: 3831,
+    desc: "For enterprises needing custom solutions.",
+    features: [
+      "Unlimited leads",
+      "Custom data fields",
+      "Real-time webhooks + API",
+      "Custom scraping targets",
+      "SSO & team management",
+      "Intent signals & scoring",
+      "Dedicated success manager"
+    ],
+    featured: false
+  }
+];
+
+function renderPricing() {
+  const container = document.getElementById('pricingContainer');
+  container.innerHTML = plans.map((plan, i) => `
+    <div class="price-card ${plan.featured ? 'featured' : ''}" style="animation: fadeUp 0.5s ${i * 0.1}s ease both;">
+      ${plan.featured ? '<div class="popular-tag">Most Popular</div>' : ''}
+      <div class="plan-name">${plan.name}</div>
+      <div>
+        <span class="price-num">$${isAnnual ? (plan.annualPrice/12).toFixed(0) : plan.monthlyPrice}</span>
+        <span class="price-per">/${isAnnual ? 'month (billed yearly)' : 'month'}</span>
+      </div>
+      <div class="price-desc">${plan.desc}</div>
+      <ul class="price-features">
+        ${plan.features.map(f => `
+          <li ${typeof f === 'string' ? '' : (!f.included ? 'class="off"' : '')}>
+            ${typeof f === 'string' ? f : f.text}
+          </li>
+        `).join('')}
+      </ul>
+      <button class="price-btn ${plan.featured ? 'primary' : 'outline'}" onclick="handlePlanClick('${plan.name}')">
+        ${plan.featured ? 'Start Free Trial' : 'Get Started'}
+      </button>
+    </div>
+  `).join('');
+}
+
+function toggleBilling() {
+  isAnnual = !isAnnual;
+  document.getElementById('billingToggle').classList.toggle('annual');
+  renderPricing();
+}
+
+function handlePlanClick(planName) {
+  showNotification(`🚀 Starting ${planName} plan...`, 'info');
+  setTimeout(() => showNotification(`✓ Welcome to ${planName}!`, 'success'), 1000);
+}
+
+function handleStartTrial() {
+  showNotification('✨ Creating your account...', 'info');
+  setTimeout(() => showNotification('✓ Account ready! Welcome to ProspectMiner', 'success'), 1200);
+}
+
+// Initial render
+renderPricing();
+</script>
+</body>
+</html>

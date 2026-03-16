@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How It Works — ProspectMiner AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #060912;
+      --surface: #0d1221;
+      --surface2: #111827;
+      --border: rgba(99,179,237,0.12);
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --accent3: #34d399;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --glow: rgba(56,189,248,0.18);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    #bg-canvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none; opacity: 0.45;
+    }
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%; height: 72px;
+      background: rgba(6,9,18,0.82);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; color: #fff; text-decoration: none; }
+    .logo-icon { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 1rem; box-shadow: 0 0 18px var(--glow); }
+    .logo span { color: var(--accent); }
+    nav ul { display: flex; gap: 2rem; list-style: none; }
+    nav ul a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+    nav ul a:hover { color: var(--accent); }
+    .nav-cta { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff !important; padding: 9px 22px; border-radius: 8px; font-weight: 600 !important; font-size: 0.88rem !important; transition: opacity 0.2s, transform 0.2s !important; box-shadow: 0 0 20px var(--glow); }
+    .nav-cta:hover { opacity: 0.88; transform: translateY(-1px); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: 0.3s; }
+    
+    main { position: relative; z-index: 1; }
+    .hero-section {
+      min-height: 50vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 5% 80px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.25);
+      color: var(--accent); border-radius: 999px;
+      padding: 6px 18px; font-size: 0.82rem; font-weight: 600;
+      margin-bottom: 28px;
+    }
+    .badge::before { content: '●'; font-size: 0.6rem; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      font-weight: 800; line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    h1 .grad {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 60%, var(--accent3) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub { margin-top: 22px; max-width: 640px; color: var(--muted); font-size: 1.1rem; font-weight: 300; }
+    
+    section { position: relative; z-index: 1; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 5%; }
+    .py { padding: 100px 0; }
+    
+    .section-label { display: inline-block; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+    .section-title { font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+    .section-sub { color: var(--muted); font-size: 1rem; max-width: 560px; margin-top: 14px; font-weight: 300; }
+    
+    .process-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 60px; }
+    .step {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 40px;
+      text-align: center; transition: all 0.3s;
+      position: relative;
+    }
+    .step:hover { border-color: rgba(56,189,248,0.35); transform: translateY(-8px); }
+    .step-num {
+      font-family: 'Syne', sans-serif; font-size: 4rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 20px;
+    }
+    .step h3 { font-size: 1.3rem; margin-bottom: 16px; }
+    .step p { color: var(--muted); line-height: 1.8; }
+    .step-arrow { position: absolute; right: -30px; top: 50%; transform: translateY(-50%); font-size: 2rem; color: var(--accent); }
+    .step:last-child .step-arrow { display: none; }
+    
+    .timeline { margin-top: 80px; }
+    .timeline-item {
+      display: grid; grid-template-columns: 200px 1fr; gap: 40px; margin-bottom: 60px;
+      align-items: start;
+    }
+    .timeline-item:nth-child(even) { grid-template-columns: 1fr 200px; }
+    .timeline-item:nth-child(even) .timeline-content { grid-column: 1 / -1; }
+    .timeline-label {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; text-align: center;
+      font-weight: 600; color: var(--accent);
+    }
+    .timeline-content {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 30px; grid-column: span 2;
+    }
+    .timeline-item:nth-child(even) .timeline-content { grid-column: 1 / -1; }
+    .timeline-content h4 { font-family: 'Syne', sans-serif; font-size: 1.2rem; margin-bottom: 12px; }
+    .timeline-content p { color: var(--muted); }
+    
+    .comparison-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; margin-top: 60px;
+    }
+    .comparison-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 40px;
+    }
+    .comparison-card h3 { font-family: 'Syne', sans-serif; font-size: 1.3rem; margin-bottom: 20px; }
+    .comparison-card ul { list-style: none; }
+    .comparison-card li {
+      padding: 12px 0; border-bottom: 1px solid rgba(99,179,237,0.06); display: flex; gap: 12px;
+    }
+    .comparison-card li:last-child { border-bottom: none; }
+    .comparison-card li::before { content: '✓'; color: var(--accent3); font-weight: 700; flex-shrink: 0; }
+    
+    footer {
+      position: relative; z-index: 1;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 60px 5% 30px;
+    }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 48px; }
+    .footer-brand p { color: var(--muted); font-size: 0.875rem; margin-top: 14px; max-width: 280px; line-height: 1.7; }
+    .footer-col h4 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; margin-bottom: 16px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col ul a { color: var(--muted); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
+    .footer-col ul a:hover { color: var(--accent); }
+    .footer-bottom { border-top: 1px solid var(--border); padding-top: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer-copy { color: var(--muted); font-size: 0.82rem; }
+    .footer-copy a { color: var(--accent); text-decoration: none; }
+    .by-adarsh { color: var(--muted); font-size: 0.82rem; text-align: right; }
+    .by-adarsh strong { color: var(--accent); font-weight: 700; }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; border: none; padding: 14px 32px; border-radius: 10px;
+      font-size: 1rem; font-weight: 600; cursor: pointer;
+      box-shadow: 0 0 30px var(--glow); transition: transform 0.2s, opacity 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .btn-primary:hover { transform: translateY(-2px); opacity: 0.9; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+    
+    @media (max-width: 900px) {
+      .process-steps { grid-template-columns: 1fr; }
+      .step-arrow { display: none; }
+      .timeline-item { grid-template-columns: 1fr; }
+      .timeline-item:nth-child(even) { grid-template-columns: 1fr; }
+      .timeline-content { grid-column: 1; }
+      .comparison-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      nav ul { display: none; }
+      nav ul.open { display: flex; flex-direction: column; position: absolute; top: 72px; left: 0; right: 0; background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 5%; }
+      .hamburger { display: flex; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+      .by-adarsh { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="index.html" class="logo">
+    <div class="logo-icon">⛏</div>
+    Prospect<span>Miner</span> AI
+  </a>
+  <ul id="nav-links">
+    <li><a href="features.html">Features</a></li>
+    <li><a href="how-it-works.html">How It Works</a></li>
+    <li><a href="live-data.html">Live Data</a></li>
+    <li><a href="pricing.html">Pricing</a></li>
+    <li><a href="faq.html">FAQ</a></li>
+    <li><a href="index.html#cta" class="nav-cta">Get Started Free</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<main>
+<!-- HERO -->
+<section class="hero-section">
+  <div class="badge">Three Simple Steps</div>
+  <h1>How ProspectMiner AI <span class="grad">Transforms Your Pipeline</span></h1>
+  <p class="hero-sub">Understand the complete process from raw data discovery to enriched, scored, actionable sales prospects.</p>
+</section>
+
+<!-- PROCESS STEPS -->
+<section>
+  <div class="container py">
+    <div class="process-steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>🕷️ Web Scraping</h3>
+        <p>Our AI crawlers harvest leads 24/7 from 47+ verified sources including LinkedIn, job boards, GitHub, Crunchbase, news feeds, and niche databases. Real-time discovery at scale.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>🧠 Data Enrichment</h3>
+        <p>Each lead is automatically enriched with 50+ data points using GPT-4 AI: verified contact info, company financials, tech stack, hiring signals, recent news, and buying intent indicators.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>📊 Lead Scoring & Sync</h3>
+        <p>Our proprietary ML model scores every lead 0-100 based on fit, intent, and timing. Automatically syncs to your CRM with webhooks, maintaining real-time accuracy.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DETAILED TIMELINE -->
+<section>
+  <div class="container py">
+    <div class="section-label">The Complete Journey</div>
+    <div class="section-title">From Discovery to Qualified Lead</div>
+    
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-label">Day 1: Discovery</div>
+        <div class="timeline-content">
+          <h4>🔍 Source Identification</h4>
+          <p>Our system identifies companies matching your ICP criteria across all 47+ sources simultaneously. Multi-threaded crawlers scan LinkedIn job postings, company funding announcements, product launches, and hiring signals in real-time.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-label">Day 1-2: Scraping</div>
+        <div class="timeline-content">
+          <h4>📥 Lead Collection</h4>
+          <p>Our scraper extracts basic lead data: name, company, title, location, and contact channels. All data is collected from publicly available sources while respecting robots.txt and website terms. Processing up to 50,000 leads/hour.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-label">Day 2-3: Enrichment</div>
+        <div class="timeline-content">
+          <h4>🧠 AI-Powered Intelligence</h4>
+          <p>GPT-4 reads company websites, LinkedIn profiles, press releases, and financial databases to enrich each lead with: verified email, phone number, company financials, tech stack, org structure, recent news, expansion signals, and buying intent.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-label">Day 3: Verification</div>
+        <div class="timeline-content">
+          <h4>✅ Email Validation</h4>
+          <p>Real-time SMTP checks verify email deliverability with 98%+ accuracy. MX record validation ensures the email domain is active. Bounced addresses are flagged immediately, keeping your sender reputation intact.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-label">Day 4: Scoring</div>
+        <div class="timeline-content">
+          <h4>⚡ Intelligence Scoring</h4>
+          <p>Our ML model scores each lead 0-100 based on: company size & revenue fit, tech stack alignment, hiring signals, job changes, funding news, social engagement, and historical conversion data. Leads are segmented into Hot, Warm, Cold.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-label">Day 4-5: Sync</div>
+        <div class="timeline-content">
+          <h4>🔗 CRM Integration</h4>
+          <p>Fully enriched, scored leads are pushed to your chosen CRM (Salesforce, HubSpot, Pipedrive, etc.) via webhook or API. Custom field mapping ensures seamless integration. Real-time updates keep prospect data fresh.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BEFORE/AFTER -->
+<section>
+  <div class="container py">
+    <div class="section-label">The Impact</div>
+    <div class="section-title">What ProspectMiner AI Enables</div>
+    
+    <div class="comparison-grid">
+      <div class="comparison-card">
+        <h3>❌ Manual Prospecting (Traditional)</h3>
+        <ul>
+          <li>Hours spent on LinkedIn search</li>
+          <li>Manual data entry into spreadsheets</li>
+          <li>Inconsistent contact verification</li>
+          <li>Shallow company research</li>
+          <li>No scoring methodology</li>
+          <li>High bounce rates</li>
+          <li>Reactive lead generation</li>
+          <li>Limited data quality</li>
+        </ul>
+      </div>
+      <div class="comparison-card">
+        <h3>✓ ProspectMiner AI (Automated)</h3>
+        <ul>
+          <li>Thousands of leads daily, 24/7</li>
+          <li>Auto-sync to CRM in real-time</li>
+          <li>98%+ email verification</li>
+          <li>Deep AI-powered intelligence</li>
+          <li>Proprietary ML scoring (0-100)</li>
+          <li>98%+ deliverability</li>
+          <li>Proactive intent-based discovery</li>
+          <li>50+ verified enrichment fields</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section>
+  <div class="container py">
+    <div class="section-label">Why Choose Us</div>
+    <div class="section-title">Superior Technology & Support</div>
+    
+    <div class="comparison-grid">
+      <div class="comparison-card">
+        <h3>🚀 Advanced Technology</h3>
+        <ul>
+          <li>GPT-4 powered enrichment</li>
+          <li>Proprietary ML scoring model</li>
+          <li>Multi-source data aggregation</li>
+          <li>Real-time intent detection</li>
+          <li>Custom filtering & segmentation</li>
+          <li>Full REST API & webhooks</li>
+          <li>Batch & continuous syncing</li>
+          <li>47+ verified sources</li>
+        </ul>
+      </div>
+      <div class="comparison-card">
+        <h3>👥 Customer Success</h3>
+        <ul>
+          <li>Onboarding specialist assigned</li>
+          <li>Weekly strategy calls included</li>
+          <li>ICP optimization support</li>
+          <li>Custom training programs</li>
+          <li>Priority API access</li>
+          <li>Dedicated Slack channel</li>
+          <li>Quarterly business reviews</li>
+          <li>Custom data field requests</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo" style="text-decoration:none;display:inline-flex">
+        <div class="logo-icon">⛏</div>
+        Prospect<span>Miner</span> AI
+      </div>
+      <p>The most powerful AI-driven lead scraper and enrichment engine for modern B2B sales teams.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="pricing.html">Pricing</a></li>
+        <li><a href="#">Integrations</a></li>
+        <li><a href="#">API Docs</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Security</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 ProspectMiner AI. All rights reserved.</div>
+    <div class="by-adarsh">Designed by <strong>Adarsh Patel</strong></div>
+  </div>
+</footer>
+
+<script>
+// Canvas particles
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+function Particle() {
+  this.x = Math.random() * W; this.y = Math.random() * H;
+  this.r = Math.random() * 1.5 + 0.4;
+  this.vx = (Math.random() - 0.5) * 0.3; this.vy = (Math.random() - 0.5) * 0.3;
+  this.alpha = Math.random() * 0.5 + 0.1;
+}
+for (let i = 0; i < 120; i++) particles.push(new Particle());
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => {
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(56,189,248,${p.alpha})`; ctx.fill();
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > W) p.vx *= -1;
+    if (p.y < 0 || p.y > H) p.vy *= -1;
+  });
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 100) {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(56,189,248,${0.06 * (1 - d / 100)})`;
+        ctx.lineWidth = 0.5;
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+function toggleMenu() {
+  document.getElementById('nav-links').classList.toggle('open');
+}
+
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').style.borderBottomColor = window.scrollY > 30 ? 'rgba(99,179,237,0.18)' : 'rgba(99,179,237,0.12)';
+});
+
+document.querySelectorAll('#nav-links a').forEach(link => {
+  link.addEventListener('click', () => {
+    document.getElementById('nav-links').classList.remove('open');
+  });
+});
+
+// Notification system
+function showNotification(message, type = 'success') {
+  const notif = document.createElement('div');
+  notif.style.cssText = `
+    position: fixed; top: 20px; right: 20px; z-index: 9999;
+    background: ${type === 'success' ? '#34d399' : type === 'info' ? '#38bdf8' : '#f87171'};
+    color: white; padding: 14px 24px; border-radius: 8px;
+    font-weight: 600; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s ease;
+  `;
+  notif.textContent = message;
+  document.body.appendChild(notif);
+  setTimeout(() => {
+    notif.style.animation = 'slideOut 0.3s ease';
+    setTimeout(() => notif.remove(), 300);
+  }, 3000);
+}
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(400px); opacity: 0; } }
+`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
